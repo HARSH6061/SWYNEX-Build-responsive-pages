@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Catalog | Simulated Service Booking (Synthetic Data)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="synthetic-banner" role="region" aria-label="Synthetic data notice">
+    <div class="container synthetic-banner__inner">
+      <span>
+        <span class="synthetic-badge">Synthetic Practice Data</span>
+        Swynex Web Development Internship — Curriculum V2 / Task 01 (Simulated Project, No Real Clients)
+      </span>
+      <span id="data-source-label">Source: input/mock-input.json</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div>
+        <h1 class="site-title">Service Booking Catalog</h1>
+        <p class="site-subtitle">Accessible, responsive service directory built from supplied practice data.</p>
+      </div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html" aria-current="page">All Services</a>
+        <a class="nav-link" href="service.html?id=SERVICE-0001">Sample Detail Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Summary Metrics -->
+    <section aria-label="Catalog summary metrics">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Displayed Services</span>
+          <span class="kpi-value" id="kpi-displayed">24</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Valid Records Loaded</span>
+          <span class="kpi-value" id="kpi-valid">24</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Rejected / Invalid Records</span>
+          <span class="kpi-value" id="kpi-rejected">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Duration Range</span>
+          <span class="kpi-value" id="kpi-duration-range">16–85 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Validation & Dataset Switcher (for Reproducible Testing T01-T03) -->
+    <section class="section-card" aria-labelledby="dataset-heading">
+      <h2 class="section-heading" id="dataset-heading">Dataset &amp; Validation Mode (Reproducible Test Runner)</h2>
+      <div class="dataset-toolbar">
+        <div class="control-group">
+          <label class="control-label" for="dataset-select">Load Test Dataset</label>
+          <select class="control-select" id="dataset-select">
+            <option value="t01">T01 — Normal Input (24 practice records)</option>
+            <option value="t02_empty">T02a — Empty Input (0 records, synthetic)</option>
+            <option value="t02_missing">T02b — Missing Fields (synthetic, no silent defaults)</option>
+            <option value="t03_violation">T03 — Constraint Violations (synthetic invalid data)</option>
+          </select>
+        </div>
+
+        <div class="control-group file-input-wrap">
+          <label class="control-label" for="custom-file-input">Or Upload Custom CSV / JSON File</label>
+          <input class="file-input" id="custom-file-input" type="file" accept=".csv,.json">
+        </div>
+
+        <button type="button" class="btn" id="reset-dataset-btn">Reset to Normal (T01)</button>
+      </div>
+    </section>
+
+    <!-- Filter & Sort Controls -->
+    <section class="section-card" aria-labelledby="filter-heading">
+      <h2 class="section-heading" id="filter-heading">Filter &amp; Sort Services</h2>
+      <div class="filters-grid">
+        <div class="control-group">
+          <label class="control-label" for="search-input">Search by ID or Name</label>
+          <input class="control-input" id="search-input" type="search" placeholder="e.g. SERVICE-0001 or Sample A">
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="name-filter">Service Name</label>
+          <select class="control-select" id="name-filter">
+            <option value="all">All Names</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="slot-filter">Available Slot (24h)</label>
+          <select class="control-select" id="slot-filter">
+            <option value="all">All Slots</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="sort-select">Sort Order</label>
+          <select class="control-select" id="sort-select">
+            <option value="id-asc">Service ID (A–Z)</option>
+            <option value="duration-asc">Duration (Shortest first)</option>
+            <option value="duration-desc">Duration (Longest first)</option>
+            <option value="price-asc">Price (Low to High)</option>
+            <option value="price-desc">Price (High to Low)</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="btn" id="clear-filters-btn">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Validation Feedback Region -->
+    <div id="validation-alerts" aria-live="assertive"></div>
+
+    <!-- Status Bar & Accessible View Toggle -->
+    <div class="status-bar">
+      <p class="status-text" id="results-status" aria-live="polite">Loading synthetic service records…</p>
+      <div class="view-switch" role="group" aria-label="Layout view switcher">
+        <button type="button" class="btn btn-toggle" id="view-cards-btn" aria-pressed="true">Card View</button>
+        <button type="button" class="btn btn-toggle" id="view-table-btn" aria-pressed="false">Table View</button>
+      </div>
+    </div>
+
+    <!-- Service Results Container -->
+    <section aria-labelledby="results-heading">
+      <h2 class="sr-only" id="results-heading">Available Services</h2>
+      <div id="cards-container" class="services-grid"></div>
+      <div id="table-container" class="table-scroll hidden"></div>
+      <div id="empty-container" class="empty-state hidden"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Swynex Technologies — Web Development Internship (Task 01). All displayed records are fictional/synthetic.</span>
+      <span>Note: Currency and timezone are unspecified in source dictionary and preserved without assumption.</span>
+    </div>
+  </footer>
+
+  <script src="validator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

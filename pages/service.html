@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Detail | Simulated Service Booking (Synthetic Data)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="synthetic-banner" role="region" aria-label="Synthetic data notice">
+    <div class="container synthetic-banner__inner">
+      <span>
+        <span class="synthetic-badge">Synthetic Practice Data</span>
+        Swynex Web Development Internship — Curriculum V2 / Task 01 (Simulated Booking Detail)
+      </span>
+      <span id="detail-source-label">Source: input/mock-input.json</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div>
+        <h1 class="site-title" id="detail-page-title">Service Details</h1>
+        <p class="site-subtitle">Inspect individual service specifications and simulate a slot request.</p>
+      </div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Back to All Services</a>
+        <a class="nav-link" href="service.html?id=SERVICE-0001" aria-current="page">Service Detail</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="detail-error" class="hidden"></div>
+
+    <div id="detail-content" class="detail-grid hidden">
+      <section class="section-card" aria-labelledby="specs-heading">
+        <div class="service-card__header">
+          <span class="service-id" id="detail-service-id">SERVICE-0001</span>
+          <span class="slot-pill" id="detail-slot-pill">11:00 (24h)</span>
+        </div>
+        <h2 class="section-heading" id="specs-heading" style="margin-top: 0.75rem;">Service Specifications</h2>
+
+        <dl class="detail-list">
+          <dt>Service ID (Text Key)</dt>
+          <dd id="spec-id">—</dd>
+
+          <dt>Service Name</dt>
+          <dd id="spec-name">—</dd>
+
+          <dt>Duration</dt>
+          <dd id="spec-duration">—</dd>
+
+          <dt>Price</dt>
+          <dd id="spec-price">—</dd>
+
+          <dt>Available Slot</dt>
+          <dd id="spec-slot">—</dd>
+
+          <dt>Data Origin</dt>
+          <dd>Fictional / synthetic practice record (no real client)</dd>
+        </dl>
+      </section>
+
+      <section class="section-card" aria-labelledby="booking-heading">
+        <h2 class="section-heading" id="booking-heading">Simulate Slot Request</h2>
+        <p>
+          This form demonstrates accessible booking interaction on synthetic data.
+          No real account, payment, or server booking is created.
+        </p>
+
+        <form id="booking-form" novalidate>
+          <div class="control-group" style="margin-bottom: 0.75rem;">
+            <label class="control-label" for="requester-label">Synthetic Label (Optional)</label>
+            <input
+              class="control-input"
+              id="requester-label"
+              type="text"
+              placeholder="e.g. Synthetic Reviewer Demo"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="checkbox-row">
+            <input id="confirm-synthetic" type="checkbox" required>
+            <label for="confirm-synthetic">
+              I understand this is a simulated practice flow using synthetic data only.
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="simulate-btn">
+            Simulate Booking Request
+          </button>
+        </form>
+
+        <div id="booking-feedback" aria-live="polite" style="margin-top: 1rem;"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Swynex Technologies — Web Development Internship (Task 01). Simulated UI only.</span>
+      <a href="index.html">Return to Service Catalog</a>
+    </div>
+  </footer>
+
+  <script src="validator.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const {
+        EMBEDDED_FIXTURES,
+        validateRecords,
+        formatDuration,
+        formatPrice,
+        formatSlot,
+        formatName
+      } = window.SwynexServices;
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = (params.get('id') || '').trim();
+      const datasetKey = params.get('dataset') && EMBEDDED_FIXTURES[params.get('dataset')]
+        ? params.get('dataset')
+        : 't01';
+
+      const fixture = EMBEDDED_FIXTURES[datasetKey];
+      document.getElementById('detail-source-label').textContent = `Source: ${fixture.source}`;
+
+      const validation = validateRecords(fixture.records);
+      const match = validation.acceptedRecords.find((r) => r.service_id === targetId);
+
+      const errorBox = document.getElementById('detail-error');
+      const contentBox = document.getElementById('detail-content');
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderVal(fmt) {
+        return fmt.isMissing
+          ? `<span class="missing-badge">Warning: ${escapeHtml(fmt.text)}</span>`
+          : escapeHtml(fmt.text);
+      }
+
+      if (!match) {
+        errorBox.classList.remove('hidden');
+        errorBox.innerHTML = `
+          <div class="alert-panel alert-panel--error" role="alert">
+            <h2 class="alert-title">Error: Service not found or rejected</h2>
+            <p>
+              Could not load service <strong>${escapeHtml(targetId || '(missing id parameter)')}</strong>
+              from <code>${escapeHtml(fixture.source)}</code>.
+            </p>
+            <p><a class="btn" href="index.html">Back to Service Catalog</a></p>
+          </div>
+        `;
+        return;
+      }
+
+      contentBox.classList.remove('hidden');
+      const nameFmt = formatName(match.name);
+      const durFmt = formatDuration(match.duration_min);
+      const priceFmt = formatPrice(match.price);
+      const slotFmt = formatSlot(match.available_slot);
+
+      document.getElementById('detail-page-title').textContent = `Service ${match.service_id}`;
+      document.getElementById('detail-service-id').textContent = match.service_id;
+      document.getElementById('detail-slot-pill').innerHTML = renderVal(slotFmt);
+      document.getElementById('spec-id').textContent = match.service_id;
+      document.getElementById('spec-name').innerHTML = renderVal(nameFmt);
+      document.getElementById('spec-duration').innerHTML = renderVal(durFmt);
+      document.getElementById('spec-price').innerHTML = renderVal(priceFmt);
+      document.getElementById('spec-slot').innerHTML = renderVal(slotFmt);
+
+      const form = document.getElementById('booking-form');
+      const feedback = document.getElementById('booking-feedback');
+      const checkbox = document.getElementById('confirm-synthetic');
+      const labelInput = document.getElementById('requester-label');
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!checkbox.checked) {
+          feedback.innerHTML = `
+            <div class="alert-panel alert-panel--error" role="alert">
+              <strong>Error:</strong> Please check the synthetic simulation acknowledgment box first.
+            </div>
+          `;
+          checkbox.focus();
+          return;
+        }
+
+        const who = labelInput.value.trim() || 'Synthetic Reviewer';
+        feedback.innerHTML = `
+          <div class="alert-panel alert-panel--success" role="status">
+            <strong>Simulated Confirmation:</strong> Slot <strong>${escapeHtml(slotFmt.text)}</strong>
+            requested for <strong>${escapeHtml(match.service_id)}</strong> (${escapeHtml(nameFmt.text)})
+            by <em>${escapeHtml(who)}</em>. No real booking was stored.
+          </div>
+        `;
+      });
+    })();
+  </script>
+</body>
+</html>

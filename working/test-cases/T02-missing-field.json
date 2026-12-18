@@ -1,0 +1,27 @@
+{
+  "dataset_label": "Synthetic Test Case T02b: Missing Field Input",
+  "is_synthetic": true,
+  "records": [
+    {
+      "service_id": "SYN-MISSING-001",
+      "name": "Sample A",
+      "duration_min": 45,
+      "price": "",
+      "available_slot": "09:00"
+    },
+    {
+      "service_id": "SYN-MISSING-002",
+      "name": "Sample B",
+      "duration_min": null,
+      "price": 210,
+      "available_slot": "11:00"
+    },
+    {
+      "service_id": "SYN-MISSING-003",
+      "name": "Sample C",
+      "duration_min": 30,
+      "price": 150,
+      "available_slot": ""
+    }
+  ]
+}

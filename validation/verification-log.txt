@@ -1,0 +1,11 @@
+Swynex Task 01 - Headless Edge Browser Verification Log
+Timestamp: 2026-12-18T18:59:45.863Z
+Browser: msedge.exe
+
+T01 Normal Desktop (1280x900): PASS - 24 cards rendered, 0 rejected, overflow=false, landmarks=true
+T01 Accessible Table View: PASS - 24 rows, caption=true, scope=col(6), scope=row(24)
+T02a Empty Input: PASS - displayed=0, message="No services available"
+T02b Missing Field Input: PASS - 3 missing badges rendered ("Not provided (missing)"), no silent defaults
+T03 Constraint Violation: PASS - 1 valid retained, 4 invalid rejected with 4 explicit alert items
+T04 Responsive Viewports: PASS - 375px (375/375px), 768px (753/768px), 1280px (no overflow)
+T05 Detail Page & Accessibility: PASS - SERVICE-0001 rendered, price="306 (currency unspecified)", focus verified on #simulate-btn, simulated booking confirmed
