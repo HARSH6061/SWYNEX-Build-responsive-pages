@@ -1,5 +1,6 @@
 # Swynex Web Development Internship — Task 01: Build Responsive Pages
 
+> **Live Demo (GitHub Pages):** https://harsh6061.github.io/SWYNEX-Build-responsive-pages/pages/index.html  
 > **Synthetic Practice Data Notice:** This repository is a simulated service booking website project created for Swynex Technologies Curriculum V2 / Task 01. All 24 service records and all validation fixtures are **fictional / synthetic**. No real clients, accounts, credentials, or production systems are used.
 
 ---
